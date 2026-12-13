@@ -8,6 +8,14 @@ The flat desk starts at 120 × 60 cm with a 75 cm work height. Its 16∶9 displa
 
 Drag furniture to rearrange the room. Drag the floor to orbit, or switch to **Top view** to see the door swing. Select a piece and press **R** to rotate it. Arrow keys move it 1 cm at a time. Hold Shift for 10 cm.
 
+## Measuring distances
+
+[Open the ruler in Top view](https://mmccqq.github.io/bedroom-planner/?view=plan&measure=1) or choose **Measure** (M). Click or tap two points, or drag between them. The ruler shows centimetres and feet/inches. Drag either endpoint to adjust the reading. Choose **Done** or press Escape to move furniture again.
+
+- **Top view** measures horizontal distances, including gaps between furniture and walls.
+- **3D view** and **Window** measure straight between visible surfaces, including height differences. Drag the empty background to orbit.
+- **Snap** helps pick edges and corners. Switch it off for free placement. Measurements are temporary and excluded from shared layouts.
+
 Room and furniture measurements are estimates. Verify actual dimensions before relying on a fit or clearance warning.
 
 ## Sharing

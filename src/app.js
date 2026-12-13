@@ -1,3 +1,4 @@
+import { createRuler } from './ruler.js'
 import { footprint, clearanceReports, sections } from './clearance.js'
 import { encodeLayout, decodeLayout } from './share.js'
 import * as T from 'three'
@@ -201,6 +202,7 @@ function setup() {
       '<small></small></span></button><button class="square eye"></button>'
     $('list').append(row)
     row.firstChild.onclick = () => {
+      if (ruler.enabled) ruler.setEnabled(false)
       sel = sel === i ? -1 : i
       update()
     }
@@ -259,7 +261,10 @@ function setup() {
   }).observe(stage)
   $('loading').hidden = true
   update()
-  if (new URLSearchParams(location.search).get('view') === 'window') view('window')
+  const params = new URLSearchParams(location.search)
+  const initialView = params.get('view')
+  if (['window', 'plan'].includes(initialView)) view(initialView)
+  if (params.get('measure') === '1') ruler.setEnabled(true)
 }
 function rebuild() {
   let dims = [state.W, state.D, state.E, state.C].join(',')
@@ -356,6 +361,7 @@ function draw() {
   camera.updateProjectionMatrix()
   guide.visible = top
   render.render(scene, camera)
+  ruler.sync()
   const labels = $('labels')
   labels.hidden = !top
   if (top) {
@@ -400,6 +406,7 @@ function problems() {
   $('warning').textContent = reports[0] || ''
 }
 function refresh() {
+  if (ruler.enabled) ruler.clear()
   setDoor(state.door ?? 21)
   place(goods, state)
   goods.forEach((obj, i) => {
@@ -536,6 +543,7 @@ $('roomform').onsubmit = (e) => {
   })
 }
 function view(key) {
+  if ((mode === 'plan') !== (key === 'plan')) ruler.clear()
   mode = key
   zoom = 1
   pan.set(0, 0, 0)
@@ -560,6 +568,28 @@ canvas.onwheel = (e) => {
   magnify(zoom * Math.exp(-e.deltaY * 0.0015))
 }
 let ray = new T.Raycaster()
+const ruler = createRuler({
+  canvas,
+  camera,
+  root,
+  ray,
+  cast,
+  sceneData: () => ({
+    plan: mode === 'plan',
+    state,
+    space,
+    door: [pivot, pull.position],
+  }),
+})
+$('measure').onclick = () => {
+  if (drag || !space) return
+  if (!ruler.enabled && sel >= 0) {
+    sel = -1
+    update()
+  }
+  ruler.setEnabled(!ruler.enabled)
+}
+
 function cast(e) {
   let r = canvas.getBoundingClientRect()
   ray.setFromCamera(
@@ -607,12 +637,17 @@ canvas.onpointerdown = (e) => {
   canvas.setPointerCapture(e.pointerId)
   active.set(e.pointerId, e)
   if (active.size > 1) {
+    if (drag?.measure) ruler.cancel()
     if (drag?.i >= 0 || drag?.i === DOOR) record(drag.last)
     drag = { pinch: dist(), z: zoom }
     return
   }
+  if (ruler.enabled && !e.shiftKey && e.button === 0 && ruler.begin(e)) {
+    drag = { measure: true, x: e.clientX, y: e.clientY }
+    return
+  }
   let move = e.shiftKey || e.button !== 0,
-    i = move ? -1 : pick(e)
+    i = move || ruler.enabled ? -1 : pick(e)
   drag = {
     i,
     last: structuredClone(state),
@@ -638,6 +673,7 @@ canvas.onpointerdown = (e) => {
 }
 canvas.onpointermove = (e) => {
   if (!drag) {
+    if (ruler.enabled) return ruler.move(e)
     let i = pick(e)
     canvas.style.cursor = i === DOOR ? 'pointer' : i >= 0 ? 'move' : 'grab'
     return
@@ -651,6 +687,7 @@ canvas.onpointermove = (e) => {
     dy = e.clientY - drag.y
   if (!drag.moved && Math.hypot(dx, dy) < 3) return
   drag.moved = true
+  if (drag.measure) return ruler.move(e)
   if (drag.i === DOOR) {
     cast(e)
     const p = ray.ray.intersectPlane(drag.plane, new V())
@@ -681,17 +718,18 @@ function finish(e) {
   active.delete(e.pointerId)
   if (!drag) return
   if (drag.pinch && active.size) return
-  if (drag.i === DOOR) {
+  if (drag.measure) ruler.finish(e, drag.moved)
+  else if (drag.i === DOOR) {
     if (e.type === 'pointercancel') state.door = drag.last.door
     else if (!drag.moved) state.door = state.door >= 90 ? 0 : 135
     record(drag.last)
   } else if (drag.i >= 0) record(drag.last)
-  else if (!drag.moved && !drag.pinch) {
+  else if (!drag.moved && !drag.pinch && !ruler.enabled) {
     sel = -1
     update()
   }
   drag = null
-  canvas.style.cursor = 'grab'
+  canvas.style.cursor = ruler.enabled ? 'crosshair' : 'grab'
 }
 canvas.onpointerup = canvas.onpointercancel = finish
 window.addEventListener('keydown', (e) => {
@@ -707,6 +745,11 @@ window.addEventListener('keydown', (e) => {
     $(e.shiftKey ? 'redo' : 'undo').click()
     return
   }
+  if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'm') {
+    $('measure').click()
+    return
+  }
+  if (ruler.enabled && e.key === 'Escape') return ruler.setEnabled(false)
   if (e.target.id === 'angle') return
   if (e.key === 'Escape') {
     sel = -1

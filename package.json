@@ -6,7 +6,7 @@
   "engines": { "node": ">=22.12" },
   "scripts": {
     "build": "cd src && node textures.cjs && node build.cjs && node glb.mjs",
-    "test": "node --test src/share.test.js && cd src && node test-ensuite.mjs && node check.mjs",
+    "test": "node --test src/share.test.js src/measure.test.js && cd src && node test-ensuite.mjs && node check.mjs",
     "preview": "python3 -m http.server 8341 --directory dist --bind 127.0.0.1"
   },
   "dependencies": {

@@ -1,10 +1,11 @@
 import './glb.mjs'
+import { planEdges, snapPlan } from './measure.js'
 import * as T from 'three'
 import assert from 'node:assert/strict'
 const { initial, ensuite, ready, names, room, place, furniture } = await import('./model.js')
 await ready
 let scene = new T.Scene()
-let { walls, hinge } = room(scene, initial)
+let { walls, hinge, segments } = room(scene, initial)
 let objects = furniture(scene)
 place(objects, initial)
 scene.updateMatrixWorld()
@@ -20,7 +21,7 @@ assert.ok(Math.abs(trim[0].min.z - 0.1115) < 0.001)
 assert.ok(Math.abs((trim[0].min.z + trim[1].max.z) / 2 - ensuite.center) < 0.001)
 assert.ok(hinge.name === 'Entry door hinge')
 
-const { clearanceReports } = await import('./clearance.js')
+const { clearanceReports, sections } = await import('./clearance.js')
 const state = structuredClone(initial)
 Object.assign(state, { W: 4.12, D: 3.7, E: 1.16, C: 1.62 })
 for (const item of state.items) item.show = false
@@ -44,6 +45,12 @@ for (const angle of [0, 90, 180, 270]) {
   desk.a = angle
   const c = Math.cos((angle * Math.PI) / 180)
   const s = Math.sin((angle * Math.PI) / 180)
+  // The ruler follows the recessed corner and ignores the seam between desk sections.
+  const at = (x, z) => new T.Vector3(2 + c * x + s * z, 0, 2 - s * x + c * z)
+  const edges = planEdges(segments, [sections(4, desk)], [at(-2, -1), at(-1, -2)], ensuite, state.W)
+  const near = at(0.25, -0.12)
+  assert.deepEqual(snapPlan(near, edges, 0.05), near)
+  assert.ok(snapPlan(at(0.25, 0.04), edges, 0.05).distanceTo(at(0.248, 0.035)) < 1e-6)
   chair.x = 2 + c * 0.45 + s * 0.163
   chair.z = 2 - s * 0.45 + c * 0.163
   assert.deepEqual(warnings(), [])
