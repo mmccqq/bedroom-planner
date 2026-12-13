@@ -28,6 +28,15 @@ if (desk) {
   const parts = desk.children.map((o) => new T.Box3().setFromObject(o))
   const recess = new T.Box3(new T.Vector3(0.249, 0, 0.045), new T.Vector3(0.67, 0.78, 0.31))
   if (parts.some((box) => box.intersectsBox(recess))) throw new Error('Right desk corner protrudes')
+  const cover = parts.find((box) => box.containsPoint(new T.Vector3(0.446, 0.385, 0.025)))
+  if (
+    !cover ||
+    Math.abs(cover.max.z - 0.035) > 0.001 ||
+    !cover.containsPoint(new T.Vector3(0.27, 0.055, 0.025)) ||
+    !cover.containsPoint(new T.Vector3(0.62, 0.715, 0.025))
+  ) {
+    throw new Error('Missing or misaligned lower desk cover')
+  }
   for (const point of [
     [0.644, 0.3, -0.1],
     [0.45, 0.748, -0.1],
@@ -39,5 +48,5 @@ if (desk) {
       throw new Error('Missing desk geometry at ' + point)
     }
   }
-  console.log('Desk recess, support, shelves, work surface and tray checked')
+  console.log('Flush lower cover, desk recess, support, shelves, work surface and tray checked')
 }

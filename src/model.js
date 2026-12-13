@@ -301,7 +301,14 @@ function desk(g) {
     box(g, c, x, (top + 1.81) / 2, -0.124, 0.031, 1.81 - top, 0.318)
   }
   box(g, c, -0.644, 0.371, 0, 0.031, 0.742, 0.555)
-  box(g, c, 0.644, 0.371, -0.124, 0.031, 0.742, 0.318)
+  // Enclose the lower bay at shelf depth, behind the projecting writing surface.
+  const right = 0.644
+  const center = (dividerX + right) / 2
+  const inside = right - dividerX - 0.031
+  for (const x of [dividerX, right]) box(g, c, x, 0.362, -0.124, 0.031, 0.724, 0.318)
+  box(g, c, center, 0.385, hutchFront - 0.011, inside - 0.006, 0.67, 0.022, 0.003)
+  box(g, c, center, 0.025, -0.135, inside, 0.05, 0.29)
+  box(g, '#99653c:wood', center, 0.291, -0.277, inside, 0.482, 0.023)
   for (const { left, right, front } of deskSections) {
     const back = -deskDepth / 2
     box(g, c, (left + right) / 2, 0.748, (back + front) / 2, right - left, 0.048, front - back, 0.005)
