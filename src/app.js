@@ -1,4 +1,4 @@
-import { footprint, clearanceReports } from './clearance.js'
+import { footprint, clearanceReports, sections } from './clearance.js'
 import { encodeLayout, decodeLayout } from './share.js'
 import * as T from 'three'
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
@@ -140,13 +140,17 @@ function lights(s) {
   s.add(fill)
   return sun
 }
-function soft(w, d, a, c = '#371d12', blur = 17) {
+function soft(w, d, a, c = '#371d12', blur = 17, parts = [[0, 0, w / 2, d / 2]]) {
   const can = document.createElement('canvas')
   can.width = can.height = 256
   let ct = can.getContext('2d')
   ct.filter = 'blur(' + blur + 'px)'
   ct.fillStyle = c
-  ct.fillRect(56, 56, 144, 144)
+  ct.beginPath()
+  for (const [x, z, u, v] of parts) {
+    ct.rect(128 + ((x - u) * 144) / w, 128 + ((z - v) * 144) / d, (288 * u) / w, (288 * v) / d)
+  }
+  ct.fill()
   const t = new T.CanvasTexture(can)
   t.colorSpace = T.SRGBColorSpace
   let o = new T.Mesh(
@@ -195,7 +199,7 @@ function setup() {
       change(() => (it.show = !it.show))
     }
     let [w, d] = originalSizes[i],
-      sh = soft(w, d, 0.46)
+      sh = soft(w, d, 0.46, '#371d12', 17, sections(i, { x: 0, z: 0, a: 0, w, d }))
     sh.position.y = 0.007
     scene.add(sh)
     ambient.push(sh)

@@ -33,3 +33,22 @@ assert.deepEqual(warnings(), [])
 state.items[5].z = 0.55
 assert.match(warnings()[0], /Office chair.*ensuite/)
 console.log('Doorway position and clearance checks passed')
+
+// A small item fits inside the cutout, but still collides with the desktop to its left.
+for (const item of state.items) item.show = false
+const desk = state.items[4]
+const chair = state.items[5]
+Object.assign(desk, { x: 2, z: 2, w: 1.32, d: 0.58, show: true })
+Object.assign(chair, { w: 0.25, d: 0.25, show: true })
+for (const angle of [0, 90, 180, 270]) {
+  desk.a = angle
+  const c = Math.cos((angle * Math.PI) / 180)
+  const s = Math.sin((angle * Math.PI) / 180)
+  chair.x = 2 + c * 0.45 + s * 0.163
+  chair.z = 2 - s * 0.45 + c * 0.163
+  assert.deepEqual(warnings(), [])
+  chair.x -= c * 0.3
+  chair.z += s * 0.3
+  assert.match(warnings()[0], /overlaps desk/)
+}
+console.log('Desk corner clearance checked at all four rotations')

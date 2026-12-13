@@ -16,3 +16,28 @@ for (const group of model.scene.children) {
   const size = new T.Box3().setFromObject(group).getSize(new T.Vector3())
   console.log(group.name, ...size.toArray().map((n) => n.toFixed(3)))
 }
+
+// Check in local space so moving, turning or resizing the desk does not affect this test.
+const desk = model.scene.children.find((o) => o.name === 'Desk_&_hutch')
+if (desk) {
+  desk.removeFromParent()
+  desk.rotation.set(0, 0, 0)
+  desk.position.set(0, 0, 0)
+  desk.scale.setScalar(1)
+  desk.updateMatrixWorld(true)
+  const parts = desk.children.map((o) => new T.Box3().setFromObject(o))
+  const recess = new T.Box3(new T.Vector3(0.249, 0, 0.045), new T.Vector3(0.67, 0.78, 0.31))
+  if (parts.some((box) => box.intersectsBox(recess))) throw new Error('Right desk corner protrudes')
+  for (const point of [
+    [0.644, 0.3, -0.1],
+    [0.45, 0.748, -0.1],
+    [0.45, 1.229, -0.1],
+    [0.2, 0.748, 0.26],
+    [-0.2, 0.656, 0.17],
+  ]) {
+    if (!parts.some((box) => box.containsPoint(new T.Vector3(...point)))) {
+      throw new Error('Missing desk geometry at ' + point)
+    }
+  }
+  console.log('Desk recess, support, shelves, work surface and tray checked')
+}

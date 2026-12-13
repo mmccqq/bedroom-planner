@@ -284,15 +284,28 @@ function couch(g) {
   box(g, oak, 0, 0.196, 0.332, 1.26, 0.121, 0.072, 0.009)
   box(g, oak, 0, 0.47, -0.345, 1.24, 0.472, 0.057, 0.012)
 }
+// Only the writing area projects forward of the shelving on the right.
+export const deskIndex = 4
+const [deskWidth, deskDepth] = originalSizes[deskIndex]
+const dividerX = 0.248
+const hutchFront = 0.035
+export const deskSections = [
+  { left: -deskWidth / 2, right: dividerX, front: deskDepth / 2 },
+  { left: dividerX, right: deskWidth / 2, front: hutchFront },
+]
+
 function desk(g) {
   const c = '#bf854a:wood'
-  // The hutch divider stops at the desktop, leaving the space below open.
   const top = 0.748 + 0.048 / 2
-  for (const x of [-0.644, 0.248, 0.644]) {
+  for (const x of [-0.644, dividerX, 0.644]) {
     box(g, c, x, (top + 1.81) / 2, -0.124, 0.031, 1.81 - top, 0.318)
   }
-  for (const x of [-0.644, 0.644]) box(g, c, x, 0.371, 0, 0.031, 0.742, 0.555)
-  box(g, c, 0, 0.748, 0, 1.32, 0.048, 0.58, 0.011)
+  box(g, c, -0.644, 0.371, 0, 0.031, 0.742, 0.555)
+  box(g, c, 0.644, 0.371, -0.124, 0.031, 0.742, 0.318)
+  for (const { left, right, front } of deskSections) {
+    const back = -deskDepth / 2
+    box(g, c, (left + right) / 2, 0.748, (back + front) / 2, right - left, 0.048, front - back, 0.005)
+  }
   box(g, c, 0, 1.808, -0.123, 1.32, 0.032, 0.332, 0.006)
   box(g, '#99653c:wood', 0, 1.157, -0.277, 1.294, 1.25, 0.023)
   for (let y of [1.264, 1.577]) box(g, c, -0.2, y, -0.119, 0.894, 0.028, 0.322)
