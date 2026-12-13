@@ -1,0 +1,35 @@
+import './glb.mjs'
+import * as T from 'three'
+import assert from 'node:assert/strict'
+const { initial, ensuite, ready, names, room, place, furniture } = await import('./model.js')
+await ready
+let scene = new T.Scene()
+let { walls, hinge } = room(scene, initial)
+let objects = furniture(scene)
+place(objects, initial)
+scene.updateMatrixWorld()
+let wall = walls.find((o) => o.name === 'Ensuite')
+const wallParts = wall.children.map((o) => new T.Box3().setFromObject(o))
+console.log(
+  'trim and wall z extents:',
+  wallParts.map((b) => [b.min.z.toFixed(3), b.max.z.toFixed(3)]),
+)
+const trim = wallParts.filter((b) => b.max.y > 2 && b.max.z - b.min.z < 0.07)
+assert.equal(trim.length, 2)
+assert.ok(Math.abs(trim[0].min.z - 0.1115) < 0.001)
+assert.ok(Math.abs((trim[0].min.z + trim[1].max.z) / 2 - ensuite.center) < 0.001)
+assert.ok(hinge.name === 'Entry door hinge')
+
+const { clearanceReports } = await import('./clearance.js')
+const state = structuredClone(initial)
+Object.assign(state, { W: 4.12, D: 3.7, E: 1.16, C: 1.62 })
+for (const item of state.items) item.show = false
+const warnings = () => clearanceReports(state, () => false)
+Object.assign(state.items[1], { x: 3.47, z: 0.28, w: 0.56, d: 0.48, a: 0, show: true })
+assert.match(warnings()[0], /Nightstand.*ensuite/)
+state.items[1].show = false
+Object.assign(state.items[5], { x: 3.75, z: 1.64, w: 0.64, d: 0.66, a: 270, show: true })
+assert.deepEqual(warnings(), [])
+state.items[5].z = 0.55
+assert.match(warnings()[0], /Office chair.*ensuite/)
+console.log('Doorway position and clearance checks passed')

@@ -1,0 +1,6 @@
+node_modules/
+dist/
+src/maps.json
+.DS_Store
+*.log
+.env*

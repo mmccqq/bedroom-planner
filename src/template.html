@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3D Bedroom Planner</title>
+<style>
+*{box-sizing:border-box}body{--ink:#233836;--teal:#17665a;--line:#e2e5df;--quiet:#657472;margin:0;background:#f4f4f0;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);height:100vh;height:100dvh;display:flex;flex-direction:column}button,input{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;display:inline-flex;justify-content:center;align-items:center;gap:7px;border-radius:9px;min-height:34px;font-weight:500;white-space:nowrap}button:hover{background:#eef2ef}button:active{transform:scale(.98)}button:disabled{opacity:.3;cursor:default}svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header,.flex,.row,.tool,.title{display:flex;align-items:center}header{background:white;border-bottom:1px solid var(--line);height:70px;flex:none;padding:0 26px;gap:10px;z-index:1}.title{gap:13px;margin-right:auto}h1,h2,p{margin:0}h1{font-size:20px;letter-spacing:-.7px;font-weight:640}h2{font-size:18px;letter-spacing:-.4px}.logo{background:#1a554c;color:white;width:37px;height:37px;border-radius:11px;display:grid;place-items:center}.logo svg{height:25px;width:25px;stroke-width:1.4}.sub{font-size:12px;color:var(--quiet);font-weight:500}.room{border-left:1px solid var(--line);padding-left:15px;font-size:14px;color:var(--quiet)}
+.solid,.border{padding:0 14px;height:38px;font-size:13px}.solid{background:#195e53;color:white}.solid:hover{background:#10483f}.border{border:1px solid #d9deda;background:white}.square{width:34px;flex:none}.divider{width:1px;height:22px;background:var(--line);margin:0 5px}
+main{display:flex;flex:1;min-height:0}#stage{position:relative;flex:1;min-width:0;isolation:isolate;background:radial-gradient(#ced3cc77 .8px,transparent 1px) center/21px 21px,radial-gradient(ellipse at 49% 43%,#fff,#efefe9);overflow:hidden}
+#scene{width:100%;height:100%;touch-action:none;position:absolute;display:block;outline:0}
+.tool{border-radius:12px;background:#fffffffa;box-shadow:0 3px 14px #3042380b,0 1px 3px #374a4010;border:1px solid #e2e4dd;padding:4px;gap:3px;position:absolute}
+#views{top:20px;left:22px}#views button{padding:0 12px;font-size:13px}#views .on{background:#e0f0e9;color:#175d50;font-weight:620}#zoom{right:22px;top:20px}
+#tip{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#52635e;display:flex;align-items:center;gap:19px;font-size:12px;padding:10px 15px;border-radius:24px;background:#ffffffdc;box-shadow:0 2px 8px #14232008}#tip span{display:flex;align-items:center;gap:7px}#tip svg{width:16px}
+aside{width:304px;overflow:auto;flex:none;background:white;border-left:1px solid var(--line);padding:24px 20px;display:flex;flex-direction:column;gap:17px}.flex{justify-content:space-between;gap:8px}#list{display:flex;flex-direction:column;gap:3px}.row{border-radius:11px;border:1px solid transparent;gap:3px;padding:4px}.row:hover{background:#f6f7f5}.row.active{background:#eaf4ee;border-color:#93baa9}.row.off .obj{opacity:.42}.obj{flex:1;justify-content:start;text-align:left;gap:11px;font-size:13px;font-weight:600}.obj:hover{background:none}.obj small{display:block;margin-top:4px;font-weight:400;color:var(--quiet);font-size:12px}.obj img{width:51px;height:46px;object-fit:contain;background:#f5f5f1;border-radius:8px}.eye{color:#70807b}.eye svg{width:17px}
+.section{border-top:1px solid var(--line);padding-top:16px}#edit{display:grid;gap:10px}#edit[hidden],*[hidden]{display:none!important}.section p,.desc{font-size:13px;line-height:1.55;color:var(--quiet)}#details{margin-top:auto}#details p{margin:5px 0 12px;font-size:12px}#details button{width:100%}#size{font-weight:600}label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#536965;flex:1;min-width:0}input{width:100%;padding:9px 8px;border-radius:8px;border:1px solid #d6dcd8;font-size:14px;color:var(--ink);background:white}#warning,#loading{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:white;border-radius:12px;padding:14px}#warning{top:auto;bottom:63px;transform:translateX(-50%);font-weight:500;color:#8d4720;background:#fff4df;border:1px solid #edd5aa;font-size:13px;width:max-content;max-width:91%;padding:9px 16px}dialog{border:none;box-shadow:0 8px 80px #172a2030;border-radius:18px;color:inherit;width:min(400px,92vw);padding:24px}dialog::backdrop{background:#1527224d}form{display:grid;gap:17px}dialog .flex button{flex:1}#reset{font-size:12px;color:#536965;padding:0 6px}
+@media(max-height:780px) and (min-width:761px){aside{gap:11px;padding:15px 16px}.obj img{height:38px;width:46px}.row{padding:3px}.section{padding-top:11px}header{height:58px}#edit{gap:6px}}
+@media(max-width:920px){aside{width:266px;padding:15px 12px}#tip span:last-child,.room{display:none}#views{left:10px;top:10px}#zoom{right:10px;top:10px}#views button{padding:0 8px}.tool{gap:0px}}
+@media(max-width:760px){main{flex-direction:column}header{height:55px;padding:0 10px;gap:2px}.logo{width:30px;height:30px}.title{gap:7px}h1{font-size:16px}.desktop,.divider,#views svg,#tip span:last-child{display:none}header .solid,header .border{padding:0 8px;min-width:33px;margin-left:3px;height:34px}aside{width:100%;height:auto;max-height:39%;border:0;border-top:1px solid var(--line);display:grid;gap:9px;padding:9px 12px;grid-template-columns:minmax(0,1fr)}h2{font-size:15px}#list{flex-direction:row;overflow-x:auto;gap:7px}.row{border:1px solid var(--line);padding:4px}.obj img{width:42px;height:40px}.obj{gap:6px}.row .square{width:28px}#tip{bottom:8px;font-size:11px;padding:6px 10px;gap:10px}#edit{display:flex;align-items:end;gap:6px;padding-top:6px}#edit .flex{flex:1}#edit .flex:first-child{flex:0}#edit strong,#edit .sub{display:none}#edit button{font-size:12px;padding:0 7px}#details{display:flex;align-items:center;justify-content:space-between;padding:6px 0 0}#details p{margin:0}#details button{width:auto}#zoom button{width:28px}#views button{font-size:12px}#warning{bottom:43px}#size{font-size:12px}}
+#labels{pointer-events:none;font-size:11px;font-weight:550;letter-spacing:.15px}#labels span{position:absolute;transform:translate(-50%,-50%);color:#395049;background:#fffffff2;padding:4px 7px;border-radius:5px;box-shadow:0 1px 5px #4537251a;white-space:nowrap}#labels span:nth-last-child(-n+2){background:none;box-shadow:none;font-variant-numeric:tabular-nums}#labels span:last-child{transform:translate(-50%,-50%) rotate(-90deg)}
+@media(max-width:760px){#labels{font-size:10px}#labels span{padding:3px 4px}}
+#entry{display:grid;gap:6px}#entry label{font-weight:600;font-size:14px;color:var(--ink);display:block}#entry output{color:var(--teal);font-variant-numeric:tabular-nums;font-weight:600}#entry button{font-size:12px;min-height:30px;padding:0 7px;border:1px solid var(--line)}#entry input{min-width:60px;flex:1;accent-color:var(--teal);cursor:pointer;padding:0;margin:0;height:28px}
+@media(max-width:760px){#entry{display:flex;gap:10px;align-items:center;padding-top:6px}#entry .flex:last-child{flex:1}#entry label{font-size:12px}#entry output{min-width:31px;font-size:12px}#entry .flex{gap:5px}#entry button{padding:0 4px}}
+#sharing input{font-family:ui-monospace,monospace;font-size:13px}
+@media(max-width:420px){header .logo{display:none}header .square{width:29px}header .solid span{display:none}header .solid{padding:0 7px}header h1{font-size:14px}}
+</style></head><body>
+<header><div class="title"><div class="logo" data-i="cube"></div><h1>Bedroom planner</h1></div>
+<button class="square" id="undo" data-i="undo" title="Undo (⌘/Ctrl Z)"></button><button class="square" id="redo" data-i="redo" title="Redo (⌘/Ctrl Shift Z)"></button><div class="divider"></div>
+<button class="border" id="export" data-i="download" title="Export the visible model as GLB"><span class="desktop">Export 3D</span></button>
+<button class="border" id="share" data-i="share" title="Share this layout"><span class="desktop">Share</span></button>
+<button class="solid" id="save" data-i="save" title="Save an editable copy"><span>Save<span class="desktop"> layout</span></span></button></header>
+<main><div id="stage"><canvas id="scene" tabindex="0" aria-label="Interactive bedroom. Drag furniture or the entry door, or orbit on the background."></canvas><div id="labels" hidden><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<div class="tool" id="views"><button data-i="cube" class="on" id="orbit">3D view</button><button data-i="plan" id="plan">Top view</button><button data-i="view" id="window" title="Look toward the bay window">Window</button></div>
+<div class="tool" id="zoom"><button data-i="minus" class="square" id="out" title="Zoom out"></button><button data-i="plus" class="square" id="in" title="Zoom in"></button><button data-i="fit" class="square" id="fit" title="Fit room"></button></div>
+<div id="tip"><span data-i="move">Drag furniture</span><span id="dragtip" data-i="orbit">Drag floor to orbit</span><span data-i="mouse">Scroll to zoom</span></div>
+<div id="loading">Building the room…</div><div hidden id="warning" role="status"></div>
+</div>
+<aside><div class="flex"><h2>Furniture</h2><button id="reset" data-i="reset">Reset layout</button></div>
+<div id="list"></div>
+<div class="section" id="edit" hidden>
+<div class="flex"><strong id="which"></strong><button class="border" id="rotate" data-i="rotate">Rotate 90°</button></div>
+<div class="flex"><label>Width · cm<input id="width" type="number" min="25" max="300"></label><label>Depth · cm<input id="depth" type="number" min="25" max="300"></label></div>
+<span class="sub">R to rotate · Arrow keys to move 1 cm</span>
+</div>
+<div class="section" id="entry">
+<div class="flex"><label for="angle">Entry door</label><output id="degrees" for="angle"></output></div>
+<div class="flex"><button id="closeDoor">Close</button><input id="angle" type="range" min="0" max="135" step="1" value="21" title="Drag to swing the entry door"><button id="openDoor">Open</button></div>
+</div>
+<div class="section" id="details"><div><div id="size"></div><p>Estimated from the walkthrough</p></div><button class="border" data-i="ruler" id="dimensions">Edit room size</button></div>
+</aside></main>
+<dialog id="dialog"><form id="roomform"><h2>Room dimensions</h2><p class="desc">The main room runs from the desk wall to the ensuite wall, and from the headboard to the window. The extra floor area beside the ensuite leads to the closet.</p>
+<div class="flex"><label>Main width · cm<input required type="number" id="W" min="300" max="800"></label><label>Main depth · cm<input required type="number" id="D" min="280" max="700"></label></div>
+<div class="flex"><label>Extra width · cm<input required type="number" id="E" min="40" max="300"></label><label>Alcove depth · cm<input required type="number" id="C" min="110" max="500"></label></div>
+<p class="desc">All sizes are estimates. Check measurements on site before making fit decisions. The ensuite and closet interior are excluded from floor area.</p>
+<div class="flex"><button type="button" class="border" id="cancel">Cancel</button><button class="solid">Apply dimensions</button></div></form></dialog>
+<dialog id="sharing"><form method="dialog">
+<h2>Share this layout</h2>
+<p class="desc">Anyone with this link can open a copy of the current arrangement. If you move anything later, share a new link.</p>
+<label>Layout link<input readonly type="text" id="link"></label>
+<div class="flex"><button class="border" value="cancel">Done</button><button type="button" class="solid" id="copyLink" aria-live="polite">Copy link</button></div>
+</form></dialog>
+<script id="layout" type="application/json">null</script>
+<script>/*APP*/</script></body></html>
