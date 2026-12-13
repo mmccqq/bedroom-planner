@@ -106,6 +106,7 @@ export const names = [
   'Dresser & TV',
   'Desk & hutch',
   'Office chair',
+  'Flat desk + 22″ monitor',
 ]
 import initial from './layout.json' with { type: 'json' }
 export { initial }
@@ -117,6 +118,7 @@ export const originalSizes = [
   [1.54, 0.48],
   [1.32, 0.58],
   [0.64, 0.66],
+  [1.2, 0.6],
 ]
 function bed(g) {
   const ir = '#f8f6ee:metal'
@@ -319,6 +321,39 @@ function desk(g) {
   for (let y of [1.037, 1.229, 1.425]) box(g, c, 0.45, y, -0.119, 0.384, 0.024, 0.322)
   box(g, c, -0.2, 0.656, 0.169, 0.847, 0.038, 0.224, 0.007)
 }
+export const flatDeskIndex = 6
+function flatDesk(g) {
+  // 75 cm work height, with two powder-coated steel frames.
+  const metal = '#343b3d:metal'
+  box(g, '#f4cc91:wood', 0, 0.733, 0, 1.2, 0.034, 0.6, 0.008)
+  for (const x of [-0.533, 0.533]) {
+    for (const z of [-0.226, 0.226]) {
+      box(g, metal, x, 0.361, z, 0.042, 0.708, 0.04, 0.004)
+      cyl(g, black, x, 0.005, z, 0.018, 0.01)
+    }
+    for (const y of [0.026, 0.697]) box(g, metal, x, y, 0, 0.042, 0.038, 0.454, 0.004)
+  }
+  box(g, metal, 0, 0.688, -0.217, 1.062, 0.052, 0.032, 0.004)
+
+  // The visible panel diagonal excludes its bezel and stand.
+  const unit = (22 * 0.0254) / Math.hypot(16, 9)
+  const w = 16 * unit,
+    h = 9 * unit
+  const display = group(g, 0, 0.75, -0.156)
+  display.name = 'Monitor'
+  const graphite = '#242a31:metal'
+  box(display, graphite, 0, 0.008, 0, 0.232, 0.016, 0.177, 0.008)
+  box(display, metal, 0, 0.13, -0.048, 0.048, 0.24, 0.031, 0.006)
+  box(display, graphite, 0, 0.249, -0.024, 0.132, 0.113, 0.044, 0.012)
+  box(display, '#191d24', 0, 0.246, 0.008, w + 0.016, h + 0.026, 0.027, 0.006)
+  box(display, metal, 0, 0.106, 0.022, w + 0.009, 0.016, 0.003, 0.001)
+  orb(display, '#95fae7', w / 2 - 0.016, 0.106, 0.024, 0.0016)
+  const surface = new T.MeshBasicMaterial({ map: textures.wallpaper })
+  const screen = mesh(display, new T.PlaneGeometry(w, h), surface, 0, 0.251, 0.022)
+  screen.name = 'Screen'
+  screen.castShadow = screen.receiveShadow = false
+}
+
 function chair(g) {
   const graphite = '#34393d',
     pad = '#23272b:linen'
@@ -350,12 +385,14 @@ function chair(g) {
   }
 }
 export function furniture(root) {
-  return [bed, (g) => cabinet(g, true), couch, (g) => cabinet(g, false), desk, chair].map((build, i) => {
-    let obj = group(root)
-    obj.name = names[i]
-    build(obj)
-    return obj
-  })
+  return [bed, (g) => cabinet(g, true), couch, (g) => cabinet(g, false), desk, chair, flatDesk].map(
+    (build, i) => {
+      let obj = group(root)
+      obj.name = names[i]
+      build(obj)
+      return obj
+    },
+  )
 }
 function pleat(g, c, x, y, z, w, h, n, depth, drop = 0) {
   let geo = new T.PlaneGeometry(w, h, n * 10, 14),
@@ -604,6 +641,12 @@ export function place(objects, state) {
     obj.position.set(x, 0, z)
     obj.rotation.y = (a * PI) / 180
     obj.scale.set(w / baseW, 1, d / baseD)
+    if (i === flatDeskIndex) {
+      // Counter the parent's scale to keep the monitor at its physical size.
+      const display = obj.getObjectByName('Monitor')
+      display.scale.set(baseW / w, 1, baseD / d)
+      display.position.z = -Math.min(0.26 * d, d / 2 - 0.105) / obj.scale.z
+    }
     obj.visible = show
   })
 }

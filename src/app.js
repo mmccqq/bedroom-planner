@@ -2,7 +2,17 @@ import { footprint, clearanceReports, sections } from './clearance.js'
 import { encodeLayout, decodeLayout } from './share.js'
 import * as T from 'three'
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
-import { ready, room, names, initial, originalSizes, furniture, place, ensuite } from './model.js'
+import {
+  ready,
+  room,
+  names,
+  initial,
+  originalSizes,
+  flatDeskIndex,
+  furniture,
+  place,
+  ensuite,
+} from './model.js'
 const $ = (id) => document.getElementById(id),
   paths = {
     share: 'M9 15 15 9M11 6 14 3A5 5 0 0 1 21 10L18 13M13 18 10 21A5 5 0 0 1 3 14L6 11',
@@ -168,7 +178,7 @@ function thumb(obj, i) {
   lights(sc)
   let b = new T.Box3().setFromObject(o),
     p = b.getCenter(new V()),
-    r = [1.51, 0.895, 0.93, 1.08, 1.12, 0.716][i]
+    r = [1.51, 0.895, 0.93, 1.08, 1.12, 0.716, 0.8][i]
   cam.position.copy(p).add(new V(5, 3.4, 8))
   cam.lookAt(p)
   Object.assign(cam, { left: -r * 1.13, right: r * 1.13, top: r, bottom: -r })
@@ -249,6 +259,7 @@ function setup() {
   }).observe(stage)
   $('loading').hidden = true
   update()
+  if (new URLSearchParams(location.search).get('view') === 'window') view('window')
 }
 function rebuild() {
   let dims = [state.W, state.D, state.E, state.C].join(',')
@@ -435,6 +446,7 @@ function update() {
   $('edit').hidden = sel < 0
   if (sel >= 0) {
     $('which').textContent = names[sel]
+    $('width').min = sel === flatDeskIndex ? 52 : 25
     $('width').value = cm(items[sel].w)
     $('depth').value = cm(items[sel].d)
   }

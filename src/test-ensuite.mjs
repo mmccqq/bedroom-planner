@@ -52,3 +52,18 @@ for (const angle of [0, 90, 180, 270]) {
   assert.match(warnings()[0], /overlaps desk/)
 }
 console.log('Desk corner clearance checked at all four rotations')
+
+const workspace = structuredClone(initial)
+const monitor = objects[6].getObjectByName('Screen')
+const screenSize = new T.Vector3()
+for (const [w, d, a] of [
+  [1.2, 0.6, 180],
+  [0.52, 0.25, 90],
+  [1.8, 0.8, 0],
+]) {
+  Object.assign(workspace.items[6], { w, d, a })
+  place(objects, workspace)
+  new T.Box3().setFromObject(monitor).getSize(screenSize)
+  assert.ok(Math.abs(screenSize.length() / 0.0254 - 22) < 0.0001)
+}
+console.log('22-inch diagonal preserved during desk resizing and rotation')

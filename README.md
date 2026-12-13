@@ -2,6 +2,10 @@
 
 [Open the planner](https://mmccqq.github.io/bedroom-planner/) · [Download the 3D model](https://mmccqq.github.io/bedroom-planner/Bedroom.glb)
 
+[View the flat desk by the window](https://mmccqq.github.io/bedroom-planner/?view=window) · [Download the desk and monitor](https://mmccqq.github.io/bedroom-planner/FlatDesk.glb)
+
+The flat desk starts at 120 × 60 cm with a 75 cm work height. Its 16∶9 display has a 22-inch diagonal, excluding the bezel. The monitor stays the same size as you resize the desk. Older shared links open with the flat desk hidden.
+
 Drag furniture to rearrange the room. Drag the floor to orbit, or switch to **Top view** to see the door swing. Select a piece and press **R** to rotate it. Arrow keys move it 1 cm at a time. Hold Shift for 10 cm.
 
 Room and furniture measurements are estimates. Verify actual dimensions before relying on a fit or clearance warning.
@@ -18,7 +22,7 @@ Changes in one browser stay local. A shared arrangement is a snapshot. Copy a fr
 
 Edit [src/layout.json](src/layout.json) for changes to the default room. The main room width and depth are W and D. The closet alcove adds width E over depth C. All four values are in metres. The entry door angle is in degrees from 0 to 135.
 
-Each furniture item uses x and z for its centre measured from the desk wall and headboard wall. The width w and depth d are in metres before rotation. Set a to 0, 90, 180 or 270 degrees. Set show to true or false. Preserve the order of the six pieces so existing links keep working.
+Each furniture item uses x and z for its centre measured from the desk wall and headboard wall. The width w and depth d are in metres before rotation. Set a to 0, 90, 180 or 270 degrees. Set show to true or false. Preserve the order of the seven pieces so existing links keep working.
 
 1. Bed
 2. Nightstand and lamp
@@ -26,6 +30,7 @@ Each furniture item uses x and z for its centre measured from the desk wall and 
 4. Dresser and TV
 5. Desk and hutch
 6. Office chair
+7. Flat desk and 22-inch monitor
 
 The interface is in [src/template.html](src/template.html) and [src/app.js](src/app.js). Room geometry and furniture are in [src/model.js](src/model.js). [src/textures.cjs](src/textures.cjs) generates the textures.
 

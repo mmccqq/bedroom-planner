@@ -50,3 +50,17 @@ if (desk) {
   }
   console.log('Flush lower cover, desk recess, support, shelves, work surface and tray checked')
 }
+
+const standaloneData = fs.readFileSync('../dist/FlatDesk.glb')
+const standalone = await new GLTFLoader().parseAsync(
+  standaloneData.buffer.slice(
+    standaloneData.byteOffset,
+    standaloneData.byteOffset + standaloneData.length,
+  ),
+  '',
+)
+const screen = standalone.scene.getObjectByName('Screen')
+const size = new T.Box3().setFromObject(screen).getSize(new T.Vector3())
+if (Math.abs(size.length() / 0.0254 - 22) > 0.0001 || Math.abs(size.x / size.y - 16 / 9) > 0.0001)
+  throw new Error('Incorrect screen dimensions')
+console.log('Standalone desk screen verified', size.x.toFixed(4), size.y.toFixed(4))

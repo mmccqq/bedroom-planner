@@ -28,3 +28,21 @@ test('Malformed links and invalid angles are rejected', () => {
     assert.equal(decodeLayout(fragment), null)
   }
 })
+
+test('Links from the six-piece planner keep the added desk hidden', () => {
+  const legacy = structuredClone(defaults)
+  legacy.items.pop()
+  const old = encodeLayout(legacy)
+  assert.ok(old.startsWith('#v1='))
+  const loaded = decodeLayout(old)
+  assert.deepEqual(loaded.items.slice(0, 6), legacy.items)
+  assert.equal(loaded.items[6].show, false)
+  assert.deepEqual(decodeLayout(encodeLayout(loaded)), loaded)
+  assert.equal(decodeLayout(old.replace('#v1=', '#v2=')), null)
+})
+
+test('Flat desk is preserved when resized, rotated and shared', () => {
+  const room = structuredClone(defaults)
+  Object.assign(room.items[6], { w: 1.6, d: 0.75, a: 90, x: 1.78, z: 2.56 })
+  assert.deepEqual(decodeLayout(encodeLayout(room)), room)
+})

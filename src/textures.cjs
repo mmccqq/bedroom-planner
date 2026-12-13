@@ -82,6 +82,26 @@ async function run() {
       ),
     ),
   )
+  await png(
+    'wallpaper',
+    sharp(
+      Buffer.from(`<svg width="640" height="360" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1f5a94"/><stop offset=".44" stop-color="#94dae1"/><stop offset=".7" stop-color="#ffd2a6"/></linearGradient>
+      <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#ffc394"/><stop offset=".33" stop-color="#80c5c0"/><stop offset="1" stop-color="#176480"/></linearGradient>
+    </defs>
+    <path fill="url(#sky)" d="M0 0H640V360H0Z"/>
+    <circle cx="410" cy="137" r="52" fill="#fff4cc"/>
+    <path fill="#6594ab" d="M0 181L76 105L101 118L186 54L278 156L316 128L414 189L510 114L560 146L640 92V240H0Z"/>
+    <path fill="#e0eff1" d="M132 95L186 54L234 108L190 83L174 94L176 82Z"/>
+    <path fill="#2b6a81" d="M0 125L102 165L177 150L312 208L381 227L503 190L599 155L640 161V247H0Z"/>
+    <path fill="url(#lake)" d="M0 226H640V360H0Z"/>
+    <path fill="#123f56" d="M0 164Q88 178 172 216L272 244L0 267ZM640 124L589 138L539 194L436 238L640 252Z"/>
+    <path fill="#082d42" d="M0 259L96 277L253 360H0ZM640 260L576 284L530 289L400 360H640Z"/>
+    <path stroke="#ffdeaf" stroke-width="4" d="M384 233H433M371 241H424M400 252H445M370 267H420"/>
+  </svg>`),
+    ),
+  )
   fs.writeFileSync('maps.json', JSON.stringify(out))
 }
 run()

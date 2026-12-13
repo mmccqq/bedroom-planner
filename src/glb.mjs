@@ -24,11 +24,18 @@ globalThis.OffscreenCanvas = class {
     })
   }
 }
-const { room, place, ready, furniture, initial } = await import('./model.js')
+const { room, place, ready, furniture, flatDeskIndex, initial } = await import('./model.js')
 await ready
 let g = new T.Scene()
 room(g, initial)
-place(furniture(g), initial)
+const pieces = furniture(g)
+const standalone = new T.Scene()
+standalone.add(pieces[flatDeskIndex].clone())
+fs.writeFileSync(
+  '../dist/FlatDesk.glb',
+  new Uint8Array(await new GLTFExporter().parseAsync(standalone, { binary: true })),
+)
+place(pieces, initial)
 fs.writeFileSync(
   '../dist/Bedroom.glb',
   new Uint8Array(await new GLTFExporter().parseAsync(g, { binary: true })),
